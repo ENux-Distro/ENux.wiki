@@ -1,4 +1,4 @@
-# **Welcome to the ENux wiki!**
+# **ENux Wiki**
 
 ![ENux Rice](https://github.com/ENux-Distro/ENux/blob/main/images/ENux-Rice.png)
 ## This Wiki is going to consist of:
