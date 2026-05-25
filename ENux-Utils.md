@@ -202,3 +202,106 @@ sudo umount -l "$TARGET/dev" || true
 ```bash
 echo "ENuxbootstrap is done!"
 ```
+
+# ENux-Utils - enux-chroot
+
+enux-chroot as mentioned earlier auto mounts virtual filesystems, which makes chrooting way more direct.
+
+How it works is it mount virtual fs's like /proc, /sys, /dev to make everything way more stable. For example, you need to use a tool that expects /proc be mounted, but with direct chrooting without any ```mount --bind```'s will cause the program to panic and error out. 
+
+enux-chroot looks like this:
+
+```bash
+#!/bin/bash
+# ENux Chroot Utility
+set -e
+
+CHROOT_DIR="$1"
+shift || true
+
+if [ -z "$CHROOT_DIR" ]; then
+    echo "Usage: sudo $0 /path/to/chroot [command]"
+    exit 1
+fi
+
+if [ ! -d "$CHROOT_DIR" ]; then
+    echo "Error: $CHROOT_DIR does not exist."
+    exit 1
+fi
+
+echo "Mounting virtual filesystems for $CHROOT_DIR …"
+
+# Mount /proc, /sys, /dev, /run, /dev/pts
+sudo mount --bind -m /proc "$CHROOT_DIR/proc"
+sudo mount --bind -m /sys "$CHROOT_DIR/sys"
+sudo mount --bind -m /dev "$CHROOT_DIR/dev"
+sudo mount --bind -m /run "$CHROOT_DIR/run"
+sudo mount --bind -m /dev/pts "$CHROOT_DIR/dev/pts"
+
+# Trap to clean up mounts when script exits
+cleanup() {
+    echo "Unmounting virtual filesystems …"
+    sudo umount -l "$CHROOT_DIR/proc" || true
+    sudo umount -l "$CHROOT_DIR/sys" || true
+    sudo umount -l "$CHROOT_DIR/dev/pts" || true
+    sudo umount -l "$CHROOT_DIR/dev" || true
+    sudo umount -l "$CHROOT_DIR/run" || true
+}
+trap cleanup EXIT
+
+# Run chroot
+if [ $# -eq 0 ]; then
+    sudo chroot "$CHROOT_DIR" /bin/bash
+else
+    sudo chroot "$CHROOT_DIR" "$@"
+fi
+```
+
+Here's how enux-chroot does everything in steps:
+**- Step 0: Pre-check: If it sees no arguments, it prints out**
+```bash
+if [ -z "$CHROOT_DIR" ]; then
+    echo "Usage: sudo $0 /path/to/chroot [command]"
+    exit 1
+fi
+```
+
+**- Step 0.5: Pre-Check: If /path/to/chroot directory doesn't exist, then:
+```bash
+if [ ! -d "$CHROOT_DIR" ]; then
+    echo "Error: $CHROOT_DIR does not exist."
+    exit 1
+fi
+```
+
+**- Step 1: Mount: Mounts all virtual fs's**
+
+```bash
+sudo mount --bind -m /proc "$CHROOT_DIR/proc"
+sudo mount --bind -m /sys "$CHROOT_DIR/sys"
+sudo mount --bind -m /dev "$CHROOT_DIR/dev"
+sudo mount --bind -m /run "$CHROOT_DIR/run"
+sudo mount --bind -m /dev/pts "$CHROOT_DIR/dev/pts"
+```
+
+**- Step 1.5: Cleanup: Create the cleanup script**
+```bash
+cleanup() {
+    echo "Unmounting virtual filesystems …"
+    sudo umount -l "$CHROOT_DIR/proc" || true
+    sudo umount -l "$CHROOT_DIR/sys" || true
+    sudo umount -l "$CHROOT_DIR/dev/pts" || true
+    sudo umount -l "$CHROOT_DIR/dev" || true
+    sudo umount -l "$CHROOT_DIR/run" || true
+}
+trap cleanup EXIT # makes sure that it runs after the user exited the chroot environment
+```
+
+**- Step 2: Chroot: Chroots into the target directory**
+```bash
+if [ $# -eq 0 ]; then
+    sudo chroot "$CHROOT_DIR" /bin/bash
+else
+    sudo chroot "$CHROOT_DIR" "$@"
+fi
+```
