@@ -2,7 +2,7 @@
 
 As mentioned earlier, ENux has 2 package managers, one is called enux and the other one is called epm. This page is going to explain epm and then compare enux package manager to epm. If you want to check what the enux package manager is go to [1 - ENux Utils - enux](https://github.com/ENux-Distro/ENux/wiki/1-%E2%80%90-ENux-Utils#enux-utils---enux)
 
-## What is epm
+**What is epm**
 
 epm is a minimal package manager written in C that uses its own minimal .epm package format.
 
