@@ -1,6 +1,6 @@
 # **ENux Wiki**
 
-![ENux Rice](https://github.com/ENux-Distro/ENux/blob/main/images/ENux-Rice.png)
+![ENux Rice](https://github.com/ENux-Distro/ENux/blob/main/images/ENux-Rice.png.png)
 ## This Wiki is going to consist of:
 
 ### - ENux Tools (enuxbootstrap, enux-chroot, enux)
